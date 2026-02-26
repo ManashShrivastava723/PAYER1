@@ -1,0 +1,87 @@
+===============================================
+VERCEL DEPLOYMENT - READY TO UPLOAD
+===============================================
+
+This folder contains ONLY the files needed for Vercel deployment.
+
+===============================================
+FILES IN THIS FOLDER:
+===============================================
+
+✅ index.html (renamed from UNIFIED-DASHBOARD.html)
+✅ COMPLETE-UHG-DASHBOARD.html
+✅ UHG-DASHBOARD-EXCEL.html
+✅ FINAL-PROFESSIONAL-DASHBOARD.html
+✅ SIMPLE-UNIFIED-DASHBOARD.html
+✅ team_utilization_sample.csv
+✅ workforce_data_sample.csv
+✅ README.md
+✅ START_HERE.txt
+✅ HOW-TO-USE.txt
+
+TOTAL: 10 files
+
+===============================================
+HOW TO DEPLOY TO VERCEL:
+===============================================
+
+OPTION 1: Direct Upload (Easiest)
+----------------------------------
+1. Go to: https://vercel.com/new
+2. Drag and drop this entire folder
+3. Click "Deploy"
+4. Done! You'll get a live URL
+
+OPTION 2: Via GitHub
+---------------------
+1. Create new GitHub repository
+2. Upload all files from this folder
+3. Go to Vercel → Import Git Repository
+4. Select your repository
+5. Click "Deploy"
+6. Done!
+
+===============================================
+IMPORTANT NOTES:
+===============================================
+
+✅ index.html is your homepage (renamed from UNIFIED-DASHBOARD.html)
+✅ All files must stay in the same folder (root directory)
+✅ No build command needed - it's a static site
+✅ Excel upload will work automatically
+✅ Sample data is embedded in the HTML files
+
+===============================================
+VERCEL SETTINGS:
+===============================================
+
+Framework Preset: Other
+Build Command: (leave empty)
+Output Directory: (leave empty)
+Root Directory: ./
+
+===============================================
+AFTER DEPLOYMENT:
+===============================================
+
+Your portal will be live at: https://your-project.vercel.app
+
+Features that work:
+✅ Excel file upload
+✅ Sample data buttons
+✅ All charts and visualizations
+✅ Filters and search
+✅ Tab navigation
+✅ CSV downloads
+
+===============================================
+SUPPORT:
+===============================================
+
+If you have issues:
+1. Check that all 10 files are uploaded
+2. Verify index.html exists (not UNIFIED-DASHBOARD.html)
+3. Make sure Framework Preset is "Other"
+4. Check browser console (F12) for errors
+
+===============================================

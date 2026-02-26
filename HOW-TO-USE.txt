@@ -1,0 +1,154 @@
+===============================================
+HOW TO USE THE WORKFORCE DASHBOARD
+===============================================
+
+📁 WHICH FILE TO OPEN?
+-----------------------
+
+✅ RECOMMENDED FOR COMPANY LAPTOP:
+   File: FINAL-PROFESSIONAL-DASHBOARD.html
+   
+   Why this one?
+   - BIGGEST upload button (impossible to miss!)
+   - Yellow box at the top with huge button
+   - Works on all browsers including old IE
+   - Most compatible with company restrictions
+   - Clean, professional design
+
+✅ ALTERNATIVE OPTION:
+   File: SIMPLE-UNIFIED-DASHBOARD.html
+   
+   Why this one?
+   - Also has big upload button
+   - Similar functionality
+   - Good backup if first one doesn't work
+
+===============================================
+HOW TO OPEN THE DASHBOARD:
+===============================================
+
+STEP 1: Locate the File
+   - Find: FINAL-PROFESSIONAL-DASHBOARD.html
+   - It's in the workforce-visibility-portal folder
+
+STEP 2: Open It
+   - Double-click the file
+   - OR right-click → Open with → Chrome/Edge/Firefox
+
+STEP 3: You Should See
+   - Blue header at top: "UHG WORKFORCE MANAGEMENT SYSTEM"
+   - YELLOW BOX with text "UPLOAD YOUR EXCEL FILE"
+   - BIG BLUE BUTTON: "CLICK HERE TO UPLOAD"
+   - Two green buttons for sample data
+   - Two tabs: "TEAM UTILIZATION" and "RESOURCE MANAGEMENT"
+
+===============================================
+HOW TO USE IT:
+===============================================
+
+OPTION 1: Try Sample Data First (Recommended)
+   1. Click the green button "LOAD SAMPLE UTILIZATION DATA"
+   2. You'll see 5 teams with their utilization percentages
+   3. Click the other green button "LOAD SAMPLE RESOURCES DATA"
+   4. You'll see 6 sample employees with their details
+   5. This shows you how the dashboard works!
+
+OPTION 2: Upload Your Own Excel File
+   1. Click the BIG BLUE BUTTON "CLICK HERE TO UPLOAD"
+   2. Select your Excel file (.xlsx, .xls, or .csv)
+   3. Wait for "Successfully loaded" message
+   4. Your data will appear automatically!
+
+===============================================
+EXCEL FILE FORMAT:
+===============================================
+
+FOR UTILIZATION DATA:
+Your Excel should have these columns:
+- Team (text)
+- Offshore (number, percentage)
+- Nearshore (number, percentage)
+- Onshore (number, percentage)
+- Total (number, percentage)
+
+Example:
+Team         | Offshore | Nearshore | Onshore | Total
+-------------|----------|-----------|---------|-------
+AMS          | 92.57    | 100.00    | 99.40   | 93.38
+Data Hub     | 93.63    | 100.00    | 100.00  | 94.16
+
+FOR RESOURCES DATA:
+Your Excel should have these columns:
+- Name (text)
+- Status (deployed/bench/available)
+- Team (text)
+- Customer (text, optional)
+- Position (text)
+- Skills (text, comma-separated)
+- Bandwidth (number, 0-100)
+
+Example:
+Name          | Status   | Team    | Customer  | Position        | Skills           | Bandwidth
+--------------|----------|---------|-----------|-----------------|------------------|----------
+Sarah Johnson | bench    | AMS     |           | Senior Dev      | React,Node.js    | 100
+Michael Chen  | deployed | Data Hub| Acme Corp | Full Stack Dev  | Python,Django    | 0
+
+===============================================
+TROUBLESHOOTING:
+===============================================
+
+❌ Can't see the upload button?
+   → Read: TROUBLESHOOTING-UPLOAD-BUTTON.txt
+
+❌ File won't open?
+   → Try different browser (Chrome, Edge, Firefox)
+   → Make sure JavaScript is enabled
+
+❌ Upload not working?
+   → Check Excel file format matches above
+   → Try sample data first to test
+   → Check if company blocks file uploads
+
+❌ Data not showing?
+   → Check browser console (F12) for errors
+   → Verify Excel columns match required format
+   → Try CSV format instead of Excel
+
+===============================================
+FEATURES:
+===============================================
+
+📈 TEAM UTILIZATION TAB:
+   - Shows all teams and their utilization %
+   - Color coded: Green (>80%), Yellow (50-80%), Red (<50%)
+   - Average metrics at top
+   - Offshore/Nearshore/Onshore breakdown
+
+👥 RESOURCE MANAGEMENT TAB:
+   - Shows all employees as cards
+   - Status badges (Deployed/Bench/Available)
+   - Skills, position, team info
+   - Bandwidth availability
+
+===============================================
+TIPS:
+===============================================
+
+✅ Always try sample data first to see how it works
+✅ Keep your Excel file format consistent
+✅ Use percentages without % symbol in Excel (92.57 not 92.57%)
+✅ For skills, separate with commas: "React,Node.js,AWS"
+✅ Status must be: deployed, bench, or available (lowercase)
+
+===============================================
+NEED HELP?
+===============================================
+
+If you're still having issues:
+1. Take a screenshot of what you see
+2. Note which browser you're using
+3. Check if any error messages appear
+4. Try the troubleshooting guide
+5. Ask IT if file uploads are blocked
+
+===============================================

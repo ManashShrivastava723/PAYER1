@@ -1,0 +1,263 @@
+===============================================
+HOW USERS UPLOAD THEIR OWN CSV/EXCEL FILES
+===============================================
+
+YES! Users can upload their own data files directly from the browser.
+No need to update the website or redeploy.
+
+===============================================
+HOW IT WORKS:
+===============================================
+
+The dashboards have BUILT-IN upload buttons that allow users to:
+✅ Upload Excel files (.xlsx, .xls)
+✅ Upload CSV files (.csv)
+✅ Data is processed in the browser (client-side)
+✅ No data is sent to any server
+✅ Data stays on the user's computer
+✅ Works completely offline after page loads
+
+===============================================
+WHERE TO FIND THE UPLOAD BUTTON:
+===============================================
+
+OPTION 1: UNIFIED DASHBOARD (index.html)
+-----------------------------------------
+1. Open the website: https://your-project.vercel.app
+2. You'll see a YELLOW BOX at the top
+3. Look for the button: "📁 CLICK HERE TO UPLOAD EXCEL FILE"
+4. Click it and select your Excel/CSV file
+5. Data loads automatically!
+
+OPTION 2: COMPLETE-UHG-DASHBOARD.html
+--------------------------------------
+1. Go to: https://your-project.vercel.app/COMPLETE-UHG-DASHBOARD.html
+2. Look for "📁 Upload Excel File" button at the top
+3. Click and select your team utilization file
+4. Data displays in the table
+
+OPTION 3: UHG-DASHBOARD-EXCEL.html
+-----------------------------------
+1. Go to: https://your-project.vercel.app/UHG-DASHBOARD-EXCEL.html
+2. Look for "📁 Upload Excel File" button at the top
+3. Click and select your resources file
+4. Employee cards appear with your data
+
+OPTION 4: FINAL-PROFESSIONAL-DASHBOARD.html
+--------------------------------------------
+1. Go to: https://your-project.vercel.app/FINAL-PROFESSIONAL-DASHBOARD.html
+2. See the BIG BLUE BUTTON in yellow box
+3. Text: "📁 CLICK HERE TO UPLOAD"
+4. Click and select your file
+5. Done!
+
+===============================================
+WHAT FILE FORMATS ARE SUPPORTED:
+===============================================
+
+✅ Excel 2007+ (.xlsx)
+✅ Excel 97-2003 (.xls)
+✅ CSV files (.csv)
+✅ Tab-separated values (.tsv)
+
+===============================================
+FILE FORMAT REQUIREMENTS:
+===============================================
+
+FOR TEAM UTILIZATION DATA:
+--------------------------
+Your Excel/CSV must have these columns:
+- Team (text)
+- Offshore (number, percentage)
+- Nearshore (number, percentage)
+- Onshore (number, percentage)
+- Total (number, percentage)
+
+Example:
+Team         | Offshore | Nearshore | Onshore | Total
+-------------|----------|-----------|---------|-------
+AMS          | 92.57    | 100.00    | 99.40   | 93.38
+Data Hub     | 93.63    | 100.00    | 100.00  | 94.16
+
+FOR RESOURCES DATA:
+-------------------
+Your Excel/CSV must have these columns:
+- ID (number)
+- Name (text)
+- Status (deployed/bench/available/open)
+- Customer (text)
+- Position (text)
+- Skills (comma-separated text)
+- Bandwidth (number 0-100)
+- (other columns optional)
+
+Example:
+ID | Name          | Status   | Customer  | Position    | Skills           | Bandwidth
+---|---------------|----------|-----------|-------------|------------------|----------
+1  | John Doe      | deployed | Acme Corp | Developer   | React,Node.js    | 50
+2  | Jane Smith    | bench    |           | QA Engineer | Selenium,Python  | 100
+
+===============================================
+STEP-BY-STEP FOR END USERS:
+===============================================
+
+1. PREPARE YOUR DATA:
+   - Open Excel
+   - Make sure column names match exactly
+   - Save as .xlsx or .csv
+
+2. OPEN THE WEBSITE:
+   - Go to your Vercel URL
+   - Wait for page to load
+
+3. CLICK UPLOAD BUTTON:
+   - Look for the big upload button
+   - It's usually in a yellow box at the top
+   - Button text: "CLICK HERE TO UPLOAD" or "Upload Excel File"
+
+4. SELECT YOUR FILE:
+   - File picker opens
+   - Navigate to your Excel/CSV file
+   - Click "Open"
+
+5. DATA LOADS AUTOMATICALLY:
+   - You'll see a success message
+   - Data appears in the dashboard
+   - Charts update automatically
+   - Filters populate with your data
+
+6. DONE!
+   - No need to refresh
+   - No need to redeploy
+   - Data stays in browser only
+
+===============================================
+IMPORTANT NOTES:
+===============================================
+
+✅ Data is NOT saved on the server
+   - Each user uploads their own data
+   - Data disappears when they close the browser
+   - This is a FEATURE for privacy/security
+
+✅ Users can upload different files anytime
+   - Just click upload button again
+   - Select a new file
+   - Old data is replaced with new data
+
+✅ Multiple users can use the same website
+   - Each user sees their own uploaded data
+   - Data is not shared between users
+   - Each browser session is independent
+
+✅ No login required
+   - Anyone with the URL can access
+   - They upload their own data
+   - No authentication needed
+
+===============================================
+SECURITY & PRIVACY:
+===============================================
+
+✅ Data stays in the browser (client-side processing)
+✅ No data is sent to any server
+✅ No data is stored in the cloud
+✅ Data is lost when browser is closed
+✅ Each user's data is private to their session
+
+This is PERFECT for sensitive workforce data!
+
+===============================================
+TESTING THE UPLOAD FEATURE:
+===============================================
+
+1. Open your deployed Vercel site
+2. Click the upload button
+3. Select one of the sample CSV files:
+   - team_utilization_sample.csv
+   - workforce_data_sample.csv
+4. Verify data loads correctly
+5. Try uploading your own file
+
+===============================================
+TROUBLESHOOTING FOR USERS:
+===============================================
+
+ISSUE: Upload button not visible
+SOLUTION: 
+- Scroll to top of page
+- Look for yellow box
+- Try FINAL-PROFESSIONAL-DASHBOARD.html (biggest button)
+
+ISSUE: File won't upload
+SOLUTION:
+- Check file format (.xlsx, .xls, or .csv)
+- Verify column names match exactly
+- Make sure file is not corrupted
+
+ISSUE: Data not showing after upload
+SOLUTION:
+- Check browser console (F12) for errors
+- Verify Excel columns match required format
+- Try with sample CSV first to test
+
+ISSUE: Wrong data displayed
+SOLUTION:
+- Make sure you're uploading the right file type
+- Team data goes to Team Utilization dashboard
+- Resources data goes to Resource Management dashboard
+
+===============================================
+FOR ADMINISTRATORS:
+===============================================
+
+If you want to UPDATE the sample data on the website:
+
+1. Edit the CSV files:
+   - team_utilization_sample.csv
+   - workforce_data_sample.csv
+
+2. Commit changes to GitHub
+
+3. Vercel auto-deploys the update
+
+4. Users can now download the new sample files
+
+But remember: Users can ALWAYS upload their own files
+regardless of what sample data is on the site!
+
+===============================================
+DEMO SCRIPT FOR USERS:
+===============================================
+
+"Welcome to the Workforce Portal!
+
+To upload your own data:
+
+1. Click the big blue button that says 'CLICK HERE TO UPLOAD'
+2. Select your Excel or CSV file
+3. Your data will appear automatically
+4. Use the filters and charts to analyze your data
+5. When you're done, just close the browser
+
+Your data is private and stays on your computer.
+No one else can see it, and it's not saved anywhere.
+
+Try it with the sample data first to see how it works!"
+
+===============================================
+SUMMARY:
+===============================================
+
+✅ Upload feature is ALREADY BUILT-IN
+✅ Users click the upload button on the website
+✅ They select their Excel/CSV file
+✅ Data loads instantly in the browser
+✅ No redeployment needed
+✅ No server-side processing
+✅ Completely private and secure
+✅ Works for unlimited users simultaneously
+
+The website is ready to use as-is!
+
+===============================================

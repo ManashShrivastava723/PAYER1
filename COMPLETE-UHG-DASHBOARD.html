@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAYER Workforce Utilization Payer</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #0066cc;
+            font-size: 1.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .btn-primary { background: #0078d4; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-info { background: #17a2b8; color: white; }
+        .btn-warning { background: #ffc107; color: #333; }
+
+        .month-selector {
+            padding: 0.6rem 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .dashboard-container {
+            padding: 2rem;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .metric-card.blue { border-left: 4px solid #0078d4; }
+        .metric-card.green { border-left: 4px solid #28a745; }
+        .metric-card.orange { border-left: 4px solid #fd7e14; }
+        .metric-card.red { border-left: 4px solid #dc3545; }
+        .metric-card.purple { border-left: 4px solid #6f42c1; }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .utilization-table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 0.75rem;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+        }
+
+        .team-name {
+            text-align: left !important;
+            font-weight: 600;
+            background: #f8f9fa;
+        }
+
+        .util-high { background: #d4edda; color: #155724; font-weight: 600; }
+        .util-medium { background: #fff3cd; color: #856404; font-weight: 600; }
+        .util-low { background: #f8d7da; color: #721c24; font-weight: 600; }
+
+        .trend-chart {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+        }
+
+        .trend-chart h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 1rem;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        #fileInput { display: none; }
+
+        .file-info {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .upload-instructions {
+            background: #e7f3ff;
+            border: 1px solid #0078d4;
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            border-radius: 4px;
+        }
+
+        .upload-instructions h3 {
+            color: #0078d4;
+            margin-bottom: 0.5rem;
+        }
+
+        canvas {
+            max-height: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏥 PAYER Workforce Utilization Payer</h1>
+        <div class="header-actions">
+            <select class="month-selector" id="monthSelector">
+                <option value="Jan-2026">Jan 2026</option>
+                <option value="Dec-2025">Dec 2025</option>
+                <option value="Nov-2025">Nov 2025</option>
+            </select>
+            <span class="file-info" id="fileInfo">No file loaded</span>
+            <button class="btn btn-warning" onclick="loadSampleData()">📊 Sample Data</button>
+            <button class="btn btn-info" onclick="downloadTemplate()">⬇️ Template</button>
+            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                📁 Upload Excel
+            </button>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)">
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="upload-instructions" id="uploadInstructions">
+            <h3>📋 Quick Start</h3>
+            <p><strong>1.</strong> Click "📊 Sample Data" to see demo | <strong>2.</strong> Click "⬇️ Template" to download Excel template | <strong>3.</strong> Click "📁 Upload Excel" to load your data</p>
+        </div>
+
+        <!-- Top Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card blue">
+                <div class="metric-value" id="totalTeams">0</div>
+                <div class="metric-label">Total Teams</div>
+            </div>
+            <div class="metric-card green">
+                <div class="metric-value" id="avgUtilization">0%</div>
+                <div class="metric-label">Avg Utilization</div>
+            </div>
+            <div class="metric-card orange">
+                <div class="metric-value" id="offshoreUtil">0%</div>
+                <div class="metric-label">Offshore Util</div>
+            </div>
+            <div class="metric-card purple">
+                <div class="metric-value" id="nearshoreUtil">0%</div>
+                <div class="metric-label">Nearshore Util</div>
+            </div>
+            <div class="metric-card red">
+                <div class="metric-value" id="onshoreUtil">0%</div>
+                <div class="metric-label">Onshore Util</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Utilization Table -->
+            <div class="utilization-table">
+                <div class="table-header">
+                    Team-wise Utilization Breakup - <span id="currentMonth">Jan 2026</span>
+                </div>
+                <table id="utilizationTable">
+                    <thead>
+                        <tr>
+                            <th>Team</th>
+                            <th>Offshore</th>
+                            <th>Nearshore</th>
+                            <th>Onshore</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 2rem; color: #999;">
+                                Load data to view utilization
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Trend Chart -->
+            <div class="trend-chart">
+                <h3>📈 Utilization Trend (Last 3 Months)</h3>
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Additional Charts -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3>🌍 Location Distribution</h3>
+                <canvas id="locationChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>📊 Top 5 Teams by Utilization</h3>
+                <canvas id="topTeamsChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>📉 Bottom 5 Teams by Utilization</h3>
+                <canvas id="bottomTeamsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let utilizationData = [];
+        let trendChart, locationChart, topTeamsChart, bottomTeamsChart;
+
+        // Sample data matching your Excel structure
+        const sampleUtilizationData = [
+            { team: 'AMS', offshore: 92.57, nearshore: 100.00, onshore: 99.40, total: 93.38 },
+            { team: 'Data Hub', offshore: 93.63, nearshore: 100.00, onshore: 100.00, total: 94.16 },
+            { team: 'E Code', offshore: 0.00, nearshore: 0.00, onshore: 14.24, total: 2.58 },
+            { team: 'FLEX Project', offshore: 75.04, nearshore: 75.87, onshore: 69.97, total: 73.92 },
+            { team: 'GEN AI', offshore: 90.00, nearshore: 0.00, onshore: 100.00, total: 95.00 },
+            { team: 'ITL Unassigned', offshore: 95.93, nearshore: 0.00, onshore: 100.00, total: 97.02 },
+            { team: 'RSS', offshore: 70.30, nearshore: 0.00, onshore: 97.61, total: 74.85 },
+            { team: 'Squad New', offshore: 89.96, nearshore: 96.07, onshore: 96.56, total: 92.91 },
+            { team: 'SQUAD Project', offshore: 0.00, nearshore: 0.00, onshore: 0.00, total: 0.00 },
+            { team: 'Y Code', offshore: 0.00, nearshore: 0.00, onshore: 0.00, total: 0.00 }
+        ];
+
+        function loadSampleData() {
+            utilizationData = [...sampleUtilizationData];
+            document.getElementById('fileInfo').textContent = '📊 Sample Data';
+            document.getElementById('uploadInstructions').style.display = 'none';
+            updateDashboard();
+            alert('✅ Sample data loaded successfully!');
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileInfo').textContent = `📄 ${file.name}`;
+            document.getElementById('uploadInstructions').style.display = 'none';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    utilizationData = jsonData.map(row => ({
+                        team: row.Team || row.team || '',
+                        offshore: parseFloat(row.Offshore || row.offshore || 0),
+                        nearshore: parseFloat(row.Nearshore || row.nearshore || 0),
+                        onshore: parseFloat(row.Onshore || row.onshore || 0),
+                        total: parseFloat(row.Total || row.total || 0)
+                    }));
+
+                    updateDashboard();
+                    alert(`✅ Loaded ${utilizationData.length} teams successfully!`);
+                } catch (error) {
+                    alert('❌ Error reading file: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function downloadTemplate() {
+            const csv = `Team,Offshore,Nearshore,Onshore,Total
+AMS,92.57,100.00,99.40,93.38
+Data Hub,93.63,100.00,100.00,94.16
+FLEX Project,75.04,75.87,69.97,73.92
+GEN AI,90.00,0.00,100.00,95.00
+RSS,70.30,0.00,97.61,74.85`;
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'utilization_template.csv';
+            link.click();
+            alert('✅ Template downloaded! Add your data and upload.');
+        }
+
+        function updateDashboard() {
+            updateMetrics();
+            updateTable();
+            updateCharts();
+        }
+
+        function updateMetrics() {
+            const totalTeams = utilizationData.length;
+            const avgUtil = (utilizationData.reduce((sum, t) => sum + t.total, 0) / totalTeams).toFixed(2);
+            const avgOffshore = (utilizationData.reduce((sum, t) => sum + t.offshore, 0) / totalTeams).toFixed(2);
+            const avgNearshore = (utilizationData.reduce((sum, t) => sum + t.nearshore, 0) / totalTeams).toFixed(2);
+            const avgOnshore = (utilizationData.reduce((sum, t) => sum + t.onshore, 0) / totalTeams).toFixed(2);
+
+            document.getElementById('totalTeams').textContent = totalTeams;
+            document.getElementById('avgUtilization').textContent = avgUtil + '%';
+            document.getElementById('offshoreUtil').textContent = avgOffshore + '%';
+            document.getElementById('nearshoreUtil').textContent = avgNearshore + '%';
+            document.getElementById('onshoreUtil').textContent = avgOnshore + '%';
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = utilizationData.map(team => `
+                <tr>
+                    <td class="team-name">${team.team}</td>
+                    <td class="${getUtilClass(team.offshore)}">${team.offshore.toFixed(2)}%</td>
+                    <td class="${getUtilClass(team.nearshore)}">${team.nearshore.toFixed(2)}%</td>
+                    <td class="${getUtilClass(team.onshore)}">${team.onshore.toFixed(2)}%</td>
+                    <td class="${getUtilClass(team.total)}">${team.total.toFixed(2)}%</td>
+                </tr>
+            `).join('');
+        }
+
+        function getUtilClass(value) {
+            if (value >= 80) return 'util-high';
+            if (value >= 50) return 'util-medium';
+            return 'util-low';
+        }
+
+        function updateCharts() {
+            createTrendChart();
+            createLocationChart();
+            createTopTeamsChart();
+            createBottomTeamsChart();
+        }
+
+        function createTrendChart() {
+            const ctx = document.getElementById('trendChart');
+            if (trendChart) trendChart.destroy();
+            
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Nov-25', 'Dec-25', 'Jan-26'],
+                    datasets: [{
+                        label: 'Utilization %',
+                        data: [85.37, 79.56, 79.56],
+                        borderColor: '#0078d4',
+                        backgroundColor: 'rgba(0, 120, 212, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function createLocationChart() {
+            const ctx = document.getElementById('locationChart');
+            if (locationChart) locationChart.destroy();
+
+            const avgOffshore = utilizationData.reduce((sum, t) => sum + t.offshore, 0) / utilizationData.length;
+            const avgNearshore = utilizationData.reduce((sum, t) => sum + t.nearshore, 0) / utilizationData.length;
+            const avgOnshore = utilizationData.reduce((sum, t) => sum + t.onshore, 0) / utilizationData.length;
+
+            locationChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Offshore', 'Nearshore', 'Onshore'],
+                    datasets: [{
+                        data: [avgOffshore, avgNearshore, avgOnshore],
+                        backgroundColor: ['#0078d4', '#6f42c1', '#dc3545']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function createTopTeamsChart() {
+            const ctx = document.getElementById('topTeamsChart');
+            if (topTeamsChart) topTeamsChart.destroy();
+
+            const sorted = [...utilizationData].sort((a, b) => b.total - a.total).slice(0, 5);
+
+            topTeamsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(t => t.team),
+                    datasets: [{
+                        label: 'Utilization %',
+                        data: sorted.map(t => t.total),
+                        backgroundColor: '#28a745'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function createBottomTeamsChart() {
+            const ctx = document.getElementById('bottomTeamsChart');
+            if (bottomTeamsChart) bottomTeamsChart.destroy();
+
+            const sorted = [...utilizationData].sort((a, b) => a.total - b.total).slice(0, 5);
+
+            bottomTeamsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(t => t.team),
+                    datasets: [{
+                        label: 'Utilization %',
+                        data: sorted.map(t => t.total),
+                        backgroundColor: '#dc3545'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

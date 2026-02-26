@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAYER - Workforce Payer (Excel Connected)</title>
+    <!-- SheetJS library for reading Excel files -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #0066cc;
+            font-size: 1.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-upload {
+            padding: 0.6rem 1.5rem;
+            background: #0078d4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-upload:hover {
+            background: #005a9e;
+        }
+
+        .btn-download {
+            padding: 0.6rem 1.5rem;
+            background: #17a2b8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-download:hover {
+            background: #138496;
+        }
+
+        .btn-sample {
+            padding: 0.6rem 1.5rem;
+            background: #ffc107;
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-sample:hover {
+            background: #e0a800;
+        }
+
+        .btn-refresh {
+            padding: 0.6rem 1.5rem;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-refresh:hover {
+            background: #218838;
+        }
+
+        .file-info {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Top Metrics */
+        .metrics-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.5rem;
+            padding: 2rem;
+            background: white;
+            margin: 1rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .metric-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .metric-card.blue {
+            background: #0078d4;
+        }
+
+        .metric-card.red {
+            background: #d13438;
+        }
+
+        .metric-card.gray {
+            background: #6c757d;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.95;
+        }
+
+        .metric-value {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        /* Main Layout */
+        .dashboard-layout {
+            display: flex;
+            gap: 2rem;
+            padding: 0 2rem 2rem 2rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: white;
+            font-size: 0.9rem;
+        }
+
+        .btn-reset {
+            width: 100%;
+            padding: 0.75rem;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .btn-reset:hover {
+            background: #5a6268;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-card h3 {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        /* Data Table */
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .search-box {
+            padding: 0.6rem 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 300px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-open {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-deployed {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-onboarded {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-bench {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .skill-tag {
+            background: #e9ecef;
+            padding: 0.2rem 0.6rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            margin-right: 0.3rem;
+            display: inline-block;
+        }
+
+        /* Bar Chart Styles */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 180px;
+            padding: 1rem 0;
+            position: relative;
+        }
+
+        .bar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            margin: 0 0.5rem;
+        }
+
+        .bar {
+            width: 100%;
+            background: linear-gradient(180deg, #0078d4 0%, #005a9e 100%);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .bar:hover {
+            background: linear-gradient(180deg, #005a9e 0%, #004578 100%);
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: 700;
+            color: #0078d4;
+            font-size: 1.2rem;
+            background: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .bar-label {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Chart variations */
+        .bar.green {
+            background: linear-gradient(180deg, #28a745 0%, #218838 100%);
+        }
+
+        .bar.green:hover {
+            background: linear-gradient(180deg, #218838 0%, #1e7e34 100%);
+        }
+
+        .bar.green .bar-value {
+            color: #28a745;
+        }
+
+        .bar.orange {
+            background: linear-gradient(180deg, #fd7e14 0%, #e8590c 100%);
+        }
+
+        .bar.orange:hover {
+            background: linear-gradient(180deg, #e8590c 0%, #d44a0a 100%);
+        }
+
+        .bar.orange .bar-value {
+            color: #fd7e14;
+        }
+
+        .bar.red {
+            background: linear-gradient(180deg, #dc3545 0%, #c82333 100%);
+        }
+
+        .bar.red:hover {
+            background: linear-gradient(180deg, #c82333 0%, #bd2130 100%);
+        }
+
+        .bar.red .bar-value {
+            color: #dc3545;
+        }
+
+        .bar.purple {
+            background: linear-gradient(180deg, #6f42c1 0%, #5a32a3 100%);
+        }
+
+        .bar.purple:hover {
+            background: linear-gradient(180deg, #5a32a3 0%, #4c2a8a 100%);
+        }
+
+        .bar.purple .bar-value {
+            color: #6f42c1;
+        }
+
+        /* Chart grid line */
+        .bar-chart::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #dee2e6;
+        }
+
+        /* Chart title enhancement */
+        .chart-card h3 {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-card h3::before {
+            content: '📊';
+            font-size: 1.2rem;
+        }
+
+        /* Add percentage indicator */
+        .bar-percentage {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Trend indicator */
+        .trend-indicator {
+            font-size: 0.75rem;
+            margin-left: auto;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .trend-up {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .trend-down {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .trend-neutral {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Upload Instructions */
+        .upload-instructions {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 1rem 2rem;
+            margin: 1rem 2rem;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .upload-instructions.show {
+            display: block;
+        }
+
+        .upload-instructions h3 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-instructions p {
+            color: #856404;
+            font-size: 0.9rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>PAYER - Workforce Payer</h1>
+        <div class="header-actions">
+            <span class="file-info" id="fileInfo">No file loaded</span>
+            <button class="btn-sample" onclick="loadSampleData()">
+                📊 Load Sample Data
+            </button>
+            <button class="btn-download" onclick="downloadTemplate()">
+                ⬇️ Download Template
+            </button>
+            <button class="btn-upload" onclick="document.getElementById('fileInput').click()">
+                📁 Upload Excel File
+            </button>
+            <button class="btn-refresh" onclick="refreshData()" style="display:none;" id="refreshBtn">
+                🔄 Refresh
+            </button>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)">
+        </div>
+    </div>
+
+    <!-- Upload Instructions -->
+    <div class="upload-instructions show" id="uploadInstructions">
+        <h3>📋 Getting Started</h3>
+        <p><strong>Option 1:</strong> Click "📊 Load Sample Data" to see the payer with demo data<br>
+        <strong>Option 2:</strong> Click "⬇️ Download Template" to get the Excel template<br>
+        <strong>Option 3:</strong> Click "📁 Upload Excel File" to load your own data</p>
+    </div>
+
+    <!-- Top Metrics -->
+    <div class="metrics-container">
+        <div class="metric-card blue">
+            <div class="metric-label">No of Open</div>
+            <div class="metric-value" id="noOfOpen">0</div>
+        </div>
+        <div class="metric-card blue">
+            <div class="metric-label">No of Deployed</div>
+            <div class="metric-value" id="noOfDeployed">0</div>
+        </div>
+        <div class="metric-card blue">
+            <div class="metric-label">No of Onboarded</div>
+            <div class="metric-value" id="noOfOnboarded">0</div>
+        </div>
+        <div class="metric-card red">
+            <div class="metric-label">First Bench Size</div>
+            <div class="metric-value" id="benchSize">0</div>
+        </div>
+        <div class="metric-card gray">
+            <div class="metric-label">No of Transitions</div>
+            <div class="metric-value" id="noOfTransitions">0</div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Layout -->
+    <div class="dashboard-layout">
+        <!-- Sidebar Filters -->
+        <aside class="sidebar">
+            <div class="filter-group">
+                <label>Portfolio</label>
+                <select id="portfolioFilter">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Customer Leader</label>
+                <select id="customerLeaderFilter">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Customer Hiring Manager</label>
+                <select id="hiringManagerFilter">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>HCL Leader</label>
+                <select id="hclLeaderFilter">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>HCL SPOC</label>
+                <select id="hclSpocFilter">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Position</label>
+                <select id="positionFilter">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Quarter</label>
+                <select id="quarterFilter">
+                    <option value="all">All</option>
+                    <option value="Q1">Q1</option>
+                    <option value="Q2">Q2</option>
+                    <option value="Q3">Q3</option>
+                    <option value="Q4">Q4</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Month</label>
+                <select id="monthFilter">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <button class="btn-reset" onclick="resetFilters()">Reset Filters</button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>
+                        Onboarding Pipeline
+                        <span class="trend-indicator trend-up">↑ 15%</span>
+                    </h3>
+                    <div class="bar-chart" id="chart1"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>
+                        Resource Allocation
+                        <span class="trend-indicator trend-neutral">→ Stable</span>
+                    </h3>
+                    <div class="bar-chart" id="chart2"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>
+                        Quarterly Performance
+                        <span class="trend-indicator trend-up">↑ 8%</span>
+                    </h3>
+                    <div class="bar-chart" id="chart3"></div>
+                </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>Workforce Details</h2>
+                    <input type="text" class="search-box" id="searchBox" placeholder="Search...">
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Customer</th>
+                            <th>Position</th>
+                            <th>Skills</th>
+                            <th>Bandwidth</th>
+                            <th>Start Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 2rem; color: #999;">
+                                Upload an Excel file to view workforce data
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let workforceData = [];
+        let filteredData = [];
+        let currentFileName = '';
+
+        // Sample data for demo
+        const sampleData = [
+            {id: 1, name: "Sarah Johnson", status: "bench", customer: null, position: "Senior Developer", skills: ["React", "Node.js", "AWS"], bandwidth: 100, startDate: null, plannedRollout: null, portfolio: "Technology", customerLeader: "John Smith", hiringManager: "Jane Doe", hclLeader: "Mary Wilson", hclSpoc: "Tom Brown", isTransition: false, fiscalYear: "FY2026", utilization: 0},
+            {id: 2, name: "Michael Chen", status: "deployed", customer: "Acme Corp", position: "Full Stack Developer", skills: ["Python", "Django", "PostgreSQL"], bandwidth: 0, startDate: "2026-01-15", plannedRollout: null, portfolio: "Healthcare", customerLeader: "Alice Green", hiringManager: "Bob White", hclLeader: "Carol Black", hclSpoc: "Dave Gray", isTransition: false, fiscalYear: "FY2026", utilization: 100},
+            {id: 3, name: "Emily Rodriguez", status: "deployed", customer: "TechStart Inc", position: "Backend Developer", skills: ["Java", "Spring Boot", "Kubernetes"], bandwidth: 25, startDate: "2026-02-01", plannedRollout: null, portfolio: "Finance", customerLeader: "John Smith", hiringManager: "Jane Doe", hclLeader: "Mary Wilson", hclSpoc: "Tom Brown", isTransition: true, fiscalYear: "FY2026", utilization: 75},
+            {id: 4, name: "David Kim", status: "onboarded", customer: "Global Solutions", position: "Frontend Developer", skills: ["Angular", "TypeScript", "Azure"], bandwidth: 100, startDate: "2026-02-15", plannedRollout: null, portfolio: "Technology", customerLeader: "Alice Green", hiringManager: "Bob White", hclLeader: "Carol Black", hclSpoc: "Dave Gray", isTransition: false, fiscalYear: "FY2026", utilization: 0},
+            {id: 5, name: "Jessica Martinez", status: "bench", customer: null, position: "Full Stack Developer", skills: ["Vue.js", "Express", "MongoDB"], bandwidth: 100, startDate: null, plannedRollout: null, portfolio: "Retail", customerLeader: "John Smith", hiringManager: "Jane Doe", hclLeader: "Mary Wilson", hclSpoc: "Tom Brown", isTransition: false, fiscalYear: "FY2026", utilization: 0},
+            {id: 6, name: "Robert Taylor", status: "deployed", customer: "Enterprise Co", position: "Senior Developer", skills: ["C#", ".NET", "SQL Server"], bandwidth: 50, startDate: "2026-01-20", plannedRollout: null, portfolio: "Healthcare", customerLeader: "Alice Green", hiringManager: "Bob White", hclLeader: "Carol Black", hclSpoc: "Dave Gray", isTransition: false, fiscalYear: "FY2026", utilization: 50},
+            {id: 7, name: "Amanda White", status: "onboarded", customer: "Mobile First", position: "Mobile Developer", skills: ["React Native", "iOS", "Android"], bandwidth: 100, startDate: "2026-02-10", plannedRollout: null, portfolio: "Technology", customerLeader: "John Smith", hiringManager: "Jane Doe", hclLeader: "Mary Wilson", hclSpoc: "Tom Brown", isTransition: false, fiscalYear: "FY2026", utilization: 0},
+            {id: 8, name: "James Anderson", status: "bench", customer: null, position: "DevOps Engineer", skills: ["DevOps", "Docker", "Jenkins"], bandwidth: 100, startDate: null, plannedRollout: null, portfolio: "Technology", customerLeader: "Alice Green", hiringManager: "Bob White", hclLeader: "Carol Black", hclSpoc: "Dave Gray", isTransition: false, fiscalYear: "FY2026", utilization: 0},
+            {id: 9, name: "Lisa Thompson", status: "open", customer: "Design Co", position: "UX Designer", skills: ["UI/UX", "Figma", "Design Systems"], bandwidth: 0, startDate: null, plannedRollout: null, portfolio: "Design", customerLeader: "John Smith", hiringManager: "Jane Doe", hclLeader: "Mary Wilson", hclSpoc: "Tom Brown", isTransition: false, fiscalYear: "FY2026", utilization: 0},
+            {id: 10, name: "Chris Brown", status: "deployed", customer: "Analytics Inc", position: "Data Scientist", skills: ["Data Science", "Python", "ML"], bandwidth: 0, startDate: "2026-01-05", plannedRollout: null, portfolio: "Analytics", customerLeader: "Alice Green", hiringManager: "Bob White", hclLeader: "Carol Black", hclSpoc: "Dave Gray", isTransition: true, fiscalYear: "FY2026", utilization: 100}
+        ];
+
+        // Load sample data
+        function loadSampleData() {
+            workforceData = [...sampleData];
+            filteredData = [...workforceData];
+            currentFileName = 'Sample Data';
+            
+            document.getElementById('fileInfo').textContent = '📊 Sample Data Loaded';
+            document.getElementById('refreshBtn').style.display = 'inline-block';
+            document.getElementById('uploadInstructions').classList.remove('show');
+            
+            populateFilters();
+            updateMetrics();
+            renderCharts();
+            renderFilteredTable();
+            
+            alert('✅ Sample data loaded successfully! You can now explore the payer.');
+        }
+
+        // Download Excel template
+        function downloadTemplate() {
+            const csvContent = `ID,Name,Status,Customer,Position,Skills,Bandwidth,Start_Date,Planned_Rollout,Portfolio,Customer_Leader,Hiring_Manager,HCL_Leader,HCL_SPOC,Is_Transition,Fiscal_Year,Utilization
+1,Sarah Johnson,bench,,Senior Developer,"React, Node.js, AWS",100,,,Technology,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0
+2,Michael Chen,deployed,Acme Corp,Full Stack Developer,"Python, Django, PostgreSQL",0,2026-01-15,,Healthcare,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,100
+3,Emily Rodriguez,deployed,TechStart Inc,Backend Developer,"Java, Spring Boot, Kubernetes",25,2026-02-01,,Finance,John Smith,Jane Doe,Mary Wilson,Tom Brown,TRUE,FY2026,75
+4,David Kim,onboarded,Global Solutions,Frontend Developer,"Angular, TypeScript, Azure",100,2026-02-15,,Technology,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,0
+5,Jessica Martinez,bench,,Full Stack Developer,"Vue.js, Express, MongoDB",100,,,Retail,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0`;
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'workforce_template.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('✅ Template downloaded! Open in Excel, add your data, and upload back to the payer.');
+        }
+
+        // Handle Excel file upload
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            currentFileName = file.name;
+            document.getElementById('fileInfo').textContent = `📄 ${currentFileName}`;
+            document.getElementById('refreshBtn').style.display = 'inline-block';
+            document.getElementById('uploadInstructions').classList.remove('show');
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    
+                    // Read first sheet
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    // Process and format data
+                    workforceData = jsonData.map((row, index) => ({
+                        id: row.ID || index + 1,
+                        name: row.Name || '',
+                        status: (row.Status || 'available').toLowerCase(),
+                        customer: row.Customer || null,
+                        position: row.Position || '',
+                        skills: row.Skills ? row.Skills.split(',').map(s => s.trim()) : [],
+                        bandwidth: parseInt(row.Bandwidth) || 0,
+                        startDate: row.Start_Date || null,
+                        plannedRollout: row.Planned_Rollout || null,
+                        portfolio: row.Portfolio || '',
+                        customerLeader: row.Customer_Leader || '',
+                        hiringManager: row.Hiring_Manager || '',
+                        hclLeader: row.HCL_Leader || '',
+                        hclSpoc: row.HCL_SPOC || '',
+                        isTransition: row.Is_Transition || false,
+                        fiscalYear: row.Fiscal_Year || '',
+                        utilization: parseFloat(row.Utilization) || 0
+                    }));
+
+                    filteredData = [...workforceData];
+                    
+                    // Initialize dashboard
+                    populateFilters();
+                    updateMetrics();
+                    renderCharts();
+                    renderFilteredTable();
+                    
+                    alert(`✅ Successfully loaded ${workforceData.length} records from ${currentFileName}`);
+                } catch (error) {
+                    alert('❌ Error reading Excel file: ' + error.message);
+                    console.error(error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function refreshData() {
+            document.getElementById('fileInput').click();
+        }
+
+        function populateFilters() {
+            const portfolios = [...new Set(workforceData.map(d => d.portfolio).filter(p => p))];
+            const customerLeaders = [...new Set(workforceData.map(d => d.customerLeader).filter(c => c))];
+            const hiringManagers = [...new Set(workforceData.map(d => d.hiringManager).filter(h => h))];
+            const hclLeaders = [...new Set(workforceData.map(d => d.hclLeader).filter(h => h))];
+            const hclSpocs = [...new Set(workforceData.map(d => d.hclSpoc).filter(h => h))];
+            const positions = [...new Set(workforceData.map(d => d.position).filter(p => p))];
+
+            populateSelect('portfolioFilter', portfolios);
+            populateSelect('customerLeaderFilter', customerLeaders);
+            populateSelect('hiringManagerFilter', hiringManagers);
+            populateSelect('hclLeaderFilter', hclLeaders);
+            populateSelect('hclSpocFilter', hclSpocs);
+            populateSelect('positionFilter', positions);
+
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                           'July', 'August', 'September', 'October', 'November', 'December'];
+            populateSelect('monthFilter', months);
+
+            // Setup event listeners
+            document.getElementById('searchBox').addEventListener('input', applyFilters);
+            document.getElementById('portfolioFilter').addEventListener('change', applyFilters);
+            document.getElementById('customerLeaderFilter').addEventListener('change', applyFilters);
+            document.getElementById('hiringManagerFilter').addEventListener('change', applyFilters);
+            document.getElementById('hclLeaderFilter').addEventListener('change', applyFilters);
+            document.getElementById('hclSpocFilter').addEventListener('change', applyFilters);
+            document.getElementById('positionFilter').addEventListener('change', applyFilters);
+            document.getElementById('quarterFilter').addEventListener('change', applyFilters);
+            document.getElementById('monthFilter').addEventListener('change', applyFilters);
+        }
+
+        function populateSelect(id, options) {
+            const select = document.getElementById(id);
+            // Clear existing options except "All"
+            while (select.options.length > 1) {
+                select.remove(1);
+            }
+            options.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                select.appendChild(opt);
+            });
+        }
+
+        function updateMetrics() {
+            const open = workforceData.filter(d => d.status === 'open').length;
+            const deployed = workforceData.filter(d => d.status === 'deployed').length;
+            const onboarded = workforceData.filter(d => d.status === 'onboarded').length;
+            const bench = workforceData.filter(d => d.status === 'bench').length;
+            const transitions = workforceData.filter(d => d.isTransition).length;
+
+            document.getElementById('noOfOpen').textContent = open;
+            document.getElementById('noOfDeployed').textContent = deployed;
+            document.getElementById('noOfOnboarded').textContent = onboarded;
+            document.getElementById('benchSize').textContent = bench;
+            document.getElementById('noOfTransitions').textContent = transitions;
+        }
+
+        function renderCharts() {
+            // Chart 1: Onboarding Pipeline (Weekly trend)
+            renderBarChart('chart1', [
+                { label: 'Week 1', value: 12, color: 'blue' },
+                { label: 'Week 2', value: 8, color: 'green' },
+                { label: 'Week 3', value: 15, color: 'orange' },
+                { label: 'Week 4', value: 18, color: 'purple' }
+            ]);
+
+            // Chart 2: Resource Allocation (Current status)
+            const open = workforceData.filter(d => d.status === 'open').length;
+            const deployed = workforceData.filter(d => d.status === 'deployed').length;
+            const bench = workforceData.filter(d => d.status === 'bench').length;
+            const onboarded = workforceData.filter(d => d.status === 'onboarded').length;
+            
+            renderBarChart('chart2', [
+                { label: 'Open', value: open, color: 'red' },
+                { label: 'Deployed', value: deployed, color: 'blue' },
+                { label: 'Onboarded', value: onboarded, color: 'green' },
+                { label: 'Bench', value: bench, color: 'orange' }
+            ]);
+
+            // Chart 3: Quarterly Performance (Utilization %)
+            renderBarChart('chart3', [
+                { label: 'Q1', value: 78, color: 'blue' },
+                { label: 'Q2', value: 85, color: 'green' },
+                { label: 'Q3', value: 92, color: 'purple' },
+                { label: 'Q4', value: 88, color: 'orange' }
+            ]);
+        }
+
+        function renderBarChart(containerId, data) {
+            const container = document.getElementById(containerId);
+            const maxValue = Math.max(...data.map(d => d.value), 1);
+
+            container.innerHTML = data.map(item => {
+                const height = (item.value / maxValue) * 100;
+                const percentage = Math.round((item.value / maxValue) * 100);
+                return `
+                    <div class="bar-item">
+                        <div class="bar ${item.color}" style="height: ${height}%">
+                            <span class="bar-value">${item.value}</span>
+                            <span class="bar-percentage">${percentage}%</span>
+                        </div>
+                        <div class="bar-label">${item.label}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const portfolio = document.getElementById('portfolioFilter').value;
+            const customerLeader = document.getElementById('customerLeaderFilter').value;
+            const hiringManager = document.getElementById('hiringManagerFilter').value;
+            const hclLeader = document.getElementById('hclLeaderFilter').value;
+            const hclSpoc = document.getElementById('hclSpocFilter').value;
+            const position = document.getElementById('positionFilter').value;
+
+            filteredData = workforceData.filter(person => {
+                const matchesSearch = searchTerm === '' || 
+                    person.name.toLowerCase().includes(searchTerm) ||
+                    person.skills.some(skill => skill.toLowerCase().includes(searchTerm)) ||
+                    (person.customer && person.customer.toLowerCase().includes(searchTerm));
+
+                const matchesPortfolio = portfolio === 'all' || person.portfolio === portfolio;
+                const matchesCustomerLeader = customerLeader === 'all' || person.customerLeader === customerLeader;
+                const matchesHiringManager = hiringManager === 'all' || person.hiringManager === hiringManager;
+                const matchesHclLeader = hclLeader === 'all' || person.hclLeader === hclLeader;
+                const matchesHclSpoc = hclSpoc === 'all' || person.hclSpoc === hclSpoc;
+                const matchesPosition = position === 'all' || person.position === position;
+
+                return matchesSearch && matchesPortfolio && matchesCustomerLeader && 
+                       matchesHiringManager && matchesHclLeader && matchesHclSpoc && matchesPosition;
+            });
+
+            renderFilteredTable();
+            updateFilteredMetrics();
+        }
+
+        function renderFilteredTable() {
+            const tbody = document.getElementById('dataTableBody');
+            
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: #999;">No results found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredData.map(person => `
+                <tr>
+                    <td>${person.name}</td>
+                    <td><span class="status-badge status-${person.status}">${person.status.charAt(0).toUpperCase() + person.status.slice(1)}</span></td>
+                    <td>${person.customer || '-'}</td>
+                    <td>${person.position}</td>
+                    <td>${person.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}</td>
+                    <td>${person.bandwidth}%</td>
+                    <td>${person.startDate || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateFilteredMetrics() {
+            const open = filteredData.filter(d => d.status === 'open').length;
+            const deployed = filteredData.filter(d => d.status === 'deployed').length;
+            const onboarded = filteredData.filter(d => d.status === 'onboarded').length;
+            const bench = filteredData.filter(d => d.status === 'bench').length;
+
+            document.getElementById('noOfOpen').textContent = open;
+            document.getElementById('noOfDeployed').textContent = deployed;
+            document.getElementById('noOfOnboarded').textContent = onboarded;
+            document.getElementById('benchSize').textContent = bench;
+        }
+
+        function resetFilters() {
+            document.getElementById('searchBox').value = '';
+            document.getElementById('portfolioFilter').value = 'all';
+            document.getElementById('customerLeaderFilter').value = 'all';
+            document.getElementById('hiringManagerFilter').value = 'all';
+            document.getElementById('hclLeaderFilter').value = 'all';
+            document.getElementById('hclSpocFilter').value = 'all';
+            document.getElementById('positionFilter').value = 'all';
+            document.getElementById('quarterFilter').value = 'all';
+            document.getElementById('monthFilter').value = 'all';
+
+            filteredData = [...workforceData];
+            renderFilteredTable();
+            updateMetrics();
+        }
+    </script>
+</body>
+</html>

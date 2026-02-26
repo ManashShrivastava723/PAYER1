@@ -1,0 +1,21 @@
+ID,Name,Status,Customer,Position,Skills,Bandwidth,Start_Date,Planned_Rollout,Portfolio,Customer_Leader,Hiring_Manager,HCL_Leader,HCL_SPOC,Is_Transition,Fiscal_Year,Utilization
+1,Sarah Johnson,bench,,Senior Developer,"React, Node.js, AWS",100,,,Technology,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0
+2,Michael Chen,deployed,Acme Corp,Full Stack Developer,"Python, Django, PostgreSQL",0,2026-01-15,,Healthcare,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,100
+3,Emily Rodriguez,deployed,TechStart Inc,Backend Developer,"Java, Spring Boot, Kubernetes",25,2026-02-01,,Finance,John Smith,Jane Doe,Mary Wilson,Tom Brown,TRUE,FY2026,75
+4,David Kim,onboarded,Global Solutions,Frontend Developer,"Angular, TypeScript, Azure",100,2026-02-15,,Technology,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,0
+5,Jessica Martinez,bench,,Full Stack Developer,"Vue.js, Express, MongoDB",100,,,Retail,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0
+6,Robert Taylor,deployed,Enterprise Co,Senior Developer,"C#, .NET, SQL Server",50,2026-01-20,,Healthcare,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,50
+7,Amanda White,onboarded,Mobile First,Mobile Developer,"React Native, iOS, Android",100,2026-02-10,,Technology,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0
+8,James Anderson,bench,,DevOps Engineer,"DevOps, Docker, Jenkins",100,,,Technology,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,0
+9,Lisa Thompson,open,Design Co,UX Designer,"UI/UX, Figma, Design Systems",0,,,Design,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0
+10,Chris Brown,deployed,Analytics Inc,Data Scientist,"Data Science, Python, ML",0,2026-01-05,,Analytics,Alice Green,Bob White,Carol Black,Dave Gray,TRUE,FY2026,100
+11,Patricia Davis,bench,,QA Engineer,"QA, Selenium, Automation",100,,,Quality,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0
+12,Daniel Wilson,deployed,CRM Solutions,Salesforce Developer,"Salesforce, Apex, Lightning",30,2025-12-01,,CRM,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,70
+13,Karen Martinez,onboarded,Tech Innovations,Cloud Architect,"AWS, Azure, GCP",100,2026-02-20,,Technology,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0
+14,Steven Garcia,deployed,Financial Services,Backend Developer,"Java, Microservices, Kafka",10,2026-01-10,,Finance,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,90
+15,Michelle Lee,bench,,Frontend Developer,"React, Redux, TypeScript",100,,,Technology,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0
+16,Brian Clark,deployed,Healthcare Plus,Full Stack Developer,"Node.js, React, MongoDB",20,2026-01-25,,Healthcare,Alice Green,Bob White,Carol Black,Dave Gray,TRUE,FY2026,80
+17,Angela Moore,onboarded,Retail Corp,Business Analyst,"SQL, Tableau, Power BI",100,2026-02-18,,Retail,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,0
+18,Kevin Wright,bench,,Security Engineer,"Security, Penetration Testing, SIEM",100,,,Technology,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,0
+19,Rachel Adams,deployed,Insurance Co,Data Engineer,"Python, Spark, Hadoop",15,2026-01-12,,Analytics,John Smith,Jane Doe,Mary Wilson,Tom Brown,FALSE,FY2026,85
+20,Thomas Hill,open,Manufacturing Inc,Project Manager,"Agile, Scrum, JIRA",0,,,Operations,Alice Green,Bob White,Carol Black,Dave Gray,FALSE,FY2026,0

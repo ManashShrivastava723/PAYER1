@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAYER Workforce Management - Unified Payer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0066cc 0%, #004999 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .tabs {
+            background: white;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 0 2rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #0066cc;
+            background: #f8f9fa;
+        }
+
+        .tab.active {
+            color: #0066cc;
+            border-bottom-color: #0066cc;
+            background: #f8f9fa;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .sample-data-bar {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border: 3px solid #ffc107;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .sample-data-bar h3 {
+            color: #856404;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .sample-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-sample {
+            padding: 0.75rem 1.5rem;
+            background: #28a745;
+            color: white;
+            border: 2px solid #1e7e34;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .btn-sample:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-card h2 {
+            color: #333;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dashboard-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .btn-launch {
+            padding: 0.75rem 2rem;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-launch:hover {
+            background: #0052a3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,102,204,0.3);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature {
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #0066cc;
+        }
+
+        .feature h4 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .feature p {
+            color: #666;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        .quick-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .quick-link {
+            padding: 0.5rem 1rem;
+            background: #e7f3ff;
+            color: #0066cc;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .quick-link:hover {
+            background: #0066cc;
+            color: white;
+        }
+
+        iframe {
+            width: 100%;
+            height: calc(100vh - 200px);
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏥 Payer</h1>
+        <p>Comprehensive Payer for Team Utilization & Resource Management</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showView('overview')">📊 Overview</button>
+        <button class="tab" onclick="showView('utilization')">📈 Team Utilization</button>
+        <button class="tab" onclick="showView('resources')">👥 Resource Management</button>
+        <button class="tab" onclick="showView('guide')">📖 User Guide</button>
+    </div>
+
+    <div class="content">
+        <!-- Sample Data Bar -->
+        <div class="sample-data-bar">
+            <h3>🎯 Quick Start: Load Sample Data</h3>
+            <div class="sample-buttons">
+                <button class="btn-sample" onclick="loadSampleAndSwitch('utilization')">
+                    📊 Load Team Utilization Sample
+                </button>
+                <button class="btn-sample" onclick="loadSampleAndSwitch('resources')">
+                    👥 Load Resources Sample
+                </button>
+                <button class="btn-sample" onclick="loadBothSamples()">
+                    🚀 Load Both Samples
+                </button>
+            </div>
+        </div>
+
+        <!-- Overview View -->
+        <div id="overview" class="view active">
+            <div class="dashboard-card">
+                <h2>📈 Team Utilization Payer</h2>
+                <p>Analyze team-level performance, utilization trends, and location-wise distribution. Perfect for managers and executives.</p>
+                
+                <div class="features">
+                    <div class="feature">
+                        <h4>✅ Team Analytics</h4>
+                        <p>View utilization by Offshore, Nearshore, and Onshore locations</p>
+                    </div>
+                    <div class="feature">
+                        <h4>📊 Trend Charts</h4>
+                        <p>3-month utilization trends with interactive visualizations</p>
+                    </div>
+                    <div class="feature">
+                        <h4>🎯 Performance Tracking</h4>
+                        <p>Top 5 and Bottom 5 teams by utilization</p>
+                    </div>
+                    <div class="feature">
+                        <h4>📁 Excel Integration</h4>
+                        <p>Upload your team data directly from Excel</p>
+                    </div>
+                </div>
+
+                <div class="quick-links">
+                    <button class="btn-launch" onclick="showView('utilization')">Launch Team Payer →</button>
+                    <a href="COMPLETE-UHG-DASHBOARD.html" target="_blank" class="quick-link">Open in New Tab</a>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>👥 Resource Management Payer</h2>
+                <p>Manage individual resources, track skills, assignments, and availability. Ideal for resource managers and project leads.</p>
+                
+                <div class="features">
+                    <div class="feature">
+                        <h4>🔍 Advanced Filters</h4>
+                        <p>Filter by Portfolio, Customer, Position, Status, and more</p>
+                    </div>
+                    <div class="feature">
+                        <h4>👤 Employee Details</h4>
+                        <p>View skills, bandwidth, customer assignments, and dates</p>
+                    </div>
+                    <div class="feature">
+                        <h4>📋 Resource Cards</h4>
+                        <p>Visual cards with complete employee information</p>
+                    </div>
+                    <div class="feature">
+                        <h4>🔄 Real-time Search</h4>
+                        <p>Search by name, skills, or customer instantly</p>
+                    </div>
+                </div>
+
+                <div class="quick-links">
+                    <button class="btn-launch" onclick="showView('resources')">Launch Resource Payer →</button>
+                    <a href="UHG-DASHBOARD-EXCEL.html" target="_blank" class="quick-link">Open in New Tab</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Utilization View -->
+        <div id="utilization" class="view">
+            <iframe src="COMPLETE-UHG-DASHBOARD.html"></iframe>
+        </div>
+
+        <!-- Resources View -->
+        <div id="resources" class="view">
+            <iframe src="UHG-DASHBOARD-EXCEL.html"></iframe>
+        </div>
+
+        <!-- Guide View -->
+        <div id="guide" class="view">
+            <div class="dashboard-card">
+                <h2>📖 Quick Start Guide</h2>
+                
+                <h3 style="margin-top: 1.5rem; color: #333;">🎯 Getting Started</h3>
+                <p><strong>Step 1:</strong> Choose your dashboard view from the tabs above</p>
+                <p><strong>Step 2:</strong> Click "📊 Sample Data" or "📊 Load Sample Data" to see demo</p>
+                <p><strong>Step 3:</strong> Click "📁 Upload Excel" to load your actual data</p>
+
+                <h3 style="margin-top: 1.5rem; color: #333;">📊 Team Utilization Payer</h3>
+                <p><strong>Purpose:</strong> Analyze team-level performance and utilization trends</p>
+                <p><strong>Excel Format:</strong> Columns: Team, Offshore, Nearshore, Onshore, Total</p>
+                <p><strong>Use Cases:</strong></p>
+                <ul style="margin-left: 2rem; color: #666;">
+                    <li>Monthly utilization reviews</li>
+                    <li>Identify underutilized teams</li>
+                    <li>Track performance trends</li>
+                    <li>Location-wise analysis</li>
+                </ul>
+
+                <h3 style="margin-top: 1.5rem; color: #333;">👥 Resource Management Payer</h3>
+                <p><strong>Purpose:</strong> Manage individual employees and their assignments</p>
+                <p><strong>Excel Format:</strong> Columns: ID, Name, Status, Team, Customer, Position, Skills, Bandwidth, Location, Portfolio, Customer_Leader, Hiring_Manager, HCL_Leader, HCL_SPOC</p>
+                <p><strong>Use Cases:</strong></p>
+                <ul style="margin-left: 2rem; color: #666;">
+                    <li>Find available resources</li>
+                    <li>Search by skills</li>
+                    <li>Track customer assignments</li>
+                    <li>Monitor bandwidth</li>
+                </ul>
+
+                <h3 style="margin-top: 1.5rem; color: #333;">💡 Pro Tips</h3>
+                <div class="features">
+                    <div class="feature">
+                        <h4>📥 Download Templates</h4>
+                        <p>Click "⬇️ Template" button in each dashboard to get Excel template</p>
+                    </div>
+                    <div class="feature">
+                        <h4>🔄 Regular Updates</h4>
+                        <p>Update Excel weekly and refresh payers for latest data</p>
+                    </div>
+                    <div class="feature">
+                        <h4>🖥️ Dual Monitors</h4>
+                        <p>Open both payers in separate windows for comprehensive view</p>
+                    </div>
+                    <div class="feature">
+                        <h4>📊 Export Reports</h4>
+                        <p>Use browser print (Ctrl+P) to save PDF reports</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 1.5rem; color: #333;">📞 Need Help?</h3>
+                <p>Both payers work offline and require no installation. Simply open the HTML files in any modern browser.</p>
+                
+                <div class="quick-links">
+                    <a href="DASHBOARD-INTEGRATION-GUIDE.md" class="quick-link">📖 Full Documentation</a>
+                    <a href="EXCEL-SETUP-GUIDE.md" class="quick-link">📊 Excel Setup Guide</a>
+                    <a href="workforce_data_sample.csv" class="quick-link">📥 Sample Data</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showView(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected view
+            document.getElementById(viewName).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function loadSampleAndSwitch(viewName) {
+            // Switch to the view
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(viewName).classList.add('active');
+            
+            // Find and activate the corresponding tab
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                if ((viewName === 'utilization' && tab.textContent.includes('Team Utilization')) ||
+                    (viewName === 'resources' && tab.textContent.includes('Resource Management'))) {
+                    tab.classList.add('active');
+                }
+            });
+
+            // Get the iframe and trigger sample data load
+            const iframe = document.querySelector(`#${viewName} iframe`);
+            if (iframe && iframe.contentWindow) {
+                setTimeout(() => {
+                    try {
+                        // Try to call the sample data function in the iframe
+                        if (viewName === 'utilization') {
+                            iframe.contentWindow.loadSampleData();
+                        } else if (viewName === 'resources') {
+                            iframe.contentWindow.loadSampleData();
+                        }
+                        alert(`✅ Sample ${viewName === 'utilization' ? 'Team Utilization' : 'Resources'} data loaded!\n\nView the dashboard below.`);
+                    } catch (e) {
+                        alert(`✅ Switched to ${viewName === 'utilization' ? 'Team Utilization' : 'Resources'} payer!\n\nClick the "Load Sample Data" button inside the payer to see demo data.`);
+                    }
+                }, 500);
+            }
+        }
+
+        function loadBothSamples() {
+            alert('🚀 Loading both sample datasets!\n\nYou can switch between tabs to view:\n\n📈 Team Utilization - 5 sample teams\n👥 Resource Management - 6 sample employees\n\nClick OK to continue.');
+            
+            // Load utilization first
+            loadSampleAndSwitch('utilization');
+            
+            // Then load resources after a delay
+            setTimeout(() => {
+                const resourcesIframe = document.querySelector('#resources iframe');
+                if (resourcesIframe && resourcesIframe.contentWindow) {
+                    try {
+                        resourcesIframe.contentWindow.loadSampleData();
+                    } catch (e) {
+                        console.log('Resources iframe not ready yet');
+                    }
+                }
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAYER Workforce Management System</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0066cc 0%, #004999 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .header p { opacity: 0.9; font-size: 0.95rem; }
+
+        .tabs {
+            background: white;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 0 2rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab:hover { color: #0066cc; background: #f8f9fa; }
+        .tab.active { color: #0066cc; border-bottom-color: #0066cc; background: #f8f9fa; }
+
+        .content { padding: 2rem; max-width: 1800px; margin: 0 auto; }
+        .view { display: none; }
+        .view.active { display: block; }
+
+        .controls {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            border: 2px solid #0066cc;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .btn-primary { 
+            background: #0066cc; 
+            color: white; 
+            border-color: #0066cc;
+        }
+        .btn-primary:hover { 
+            background: #0052a3; 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .btn-success { 
+            background: #28a745; 
+            color: white; 
+            border-color: #28a745;
+        }
+        .btn-success:hover { 
+            background: #218838; 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .btn-warning { 
+            background: #ffc107; 
+            color: #000; 
+            border-color: #ffc107;
+        }
+        .btn-warning:hover { 
+            background: #e0a800; 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .file-info {
+            padding: 1rem 1.5rem;
+            background: #e7f3ff;
+            border-radius: 6px;
+            color: #0066cc;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 2px solid #0066cc;
+            width: 100%;
+        }
+
+        #fileInput { display: none; }
+        
+        .upload-section {
+            background: #fff3cd;
+            padding: 1.5rem;
+            border-radius: 6px;
+            border: 3px dashed #ffc107;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .upload-section h3 {
+            color: #856404;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid #0066cc;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 0.75rem;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+        }
+
+        .team-name {
+            text-align: left !important;
+            font-weight: 600;
+            background: #f8f9fa;
+        }
+
+        .util-high { background: #d4edda; color: #155724; font-weight: 600; }
+        .util-medium { background: #fff3cd; color: #856404; font-weight: 600; }
+        .util-low { background: #f8d7da; color: #721c24; font-weight: 600; }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .resource-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .resource-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .status-deployed { background: #cce5ff; color: #004085; }
+        .status-bench { background: #f8d7da; color: #721c24; }
+        .status-available { background: #d4edda; color: #155724; }
+
+        .resource-details {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 0.2rem 0.6rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            margin-right: 0.3rem;
+            margin-top: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏥 PAYER Workforce Management System</h1>
+        <p>Comprehensive Payer for Team Utilization & Resource Management</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showView('utilization')">📈 Team Utilization</button>
+        <button class="tab" onclick="showView('resources')">👥 Resource Management</button>
+    </div>
+
+    <div class="content">
+        <!-- Controls -->
+        <div class="controls">
+            <div class="upload-section">
+                <h3>� UPLOAD YOUR EXCEL FILE HERE</h3>
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()" style="font-size: 1.2rem; padding: 1.2rem 3rem;">
+                    📁 CLICK HERE TO UPLOAD EXCEL FILE
+                </button>
+                <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)">
+                <p style="margin-top: 1rem; color: #856404; font-size: 0.95rem;">Supports: .xlsx, .xls, .csv files</p>
+            </div>
+            
+            <div class="file-info" id="fileInfo">📊 No data loaded - Click a button to start</div>
+            
+            <div class="button-row">
+                <button class="btn btn-warning" onclick="loadSampleUtilization()">📊 Load Sample Utilization Data</button>
+                <button class="btn btn-warning" onclick="loadSampleResources()">👥 Load Sample Resources Data</button>
+            </div>
+        </div>
+
+        <!-- Utilization View -->
+        <div id="utilization" class="view active">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="totalTeams">0</div>
+                    <div class="metric-label">Total Teams</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="avgUtilization">0%</div>
+                    <div class="metric-label">Avg Utilization</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="offshoreUtil">0%</div>
+                    <div class="metric-label">Offshore</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="nearshoreUtil">0%</div>
+                    <div class="metric-label">Nearshore</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="onshoreUtil">0%</div>
+                    <div class="metric-label">Onshore</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">Team-wise Utilization Breakup</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Team</th>
+                            <th>Offshore</th>
+                            <th>Nearshore</th>
+                            <th>Onshore</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="utilizationTableBody">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <h3>📊 No Data</h3>
+                                <p>Click "📊 Sample Utilization" or "📁 Upload Excel File" to view data</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Resources View -->
+        <div id="resources" class="view">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="totalResources">0</div>
+                    <div class="metric-label">Total Resources</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="availableResources">0</div>
+                    <div class="metric-label">Available</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="deployedResources">0</div>
+                    <div class="metric-label">Deployed</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="benchResources">0</div>
+                    <div class="metric-label">On Bench</div>
+                </div>
+            </div>
+
+            <div id="resourcesGrid" class="resource-grid">
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <h3>👥 No Resources</h3>
+                    <p>Click "👥 Sample Resources" or "📁 Upload Excel File" to view resources</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let utilizationData = [];
+        let resourcesData = [];
+
+        const sampleUtilization = [
+            { team: 'AMS', offshore: 92.57, nearshore: 100.00, onshore: 99.40, total: 93.38 },
+            { team: 'Data Hub', offshore: 93.63, nearshore: 100.00, onshore: 100.00, total: 94.16 },
+            { team: 'FLEX Project', offshore: 75.04, nearshore: 75.87, onshore: 69.97, total: 73.92 },
+            { team: 'GEN AI', offshore: 90.00, nearshore: 0.00, onshore: 100.00, total: 95.00 },
+            { team: 'RSS', offshore: 70.30, nearshore: 0.00, onshore: 97.61, total: 74.85 }
+        ];
+
+        const sampleResources = [
+            { name: 'Sarah Johnson', status: 'bench', team: 'AMS', customer: null, position: 'Senior Developer', skills: ['React', 'Node.js', 'AWS'], bandwidth: 100 },
+            { name: 'Michael Chen', status: 'deployed', team: 'Data Hub', customer: 'Acme Corp', position: 'Full Stack Developer', skills: ['Python', 'Django'], bandwidth: 0 },
+            { name: 'Emily Rodriguez', status: 'deployed', team: 'FLEX Project', customer: 'TechStart', position: 'Backend Developer', skills: ['Java', 'Spring'], bandwidth: 25 },
+            { name: 'David Kim', status: 'available', team: 'GEN AI', customer: null, position: 'Frontend Developer', skills: ['Angular', 'TypeScript'], bandwidth: 100 }
+        ];
+
+        function showView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(viewName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function loadSampleUtilization() {
+            utilizationData = [...sampleUtilization];
+            updateUtilizationView();
+            document.getElementById('fileInfo').textContent = '📊 Sample Utilization Data Loaded';
+            alert('✅ Sample utilization data loaded!');
+        }
+
+        function loadSampleResources() {
+            resourcesData = [...sampleResources];
+            updateResourcesView();
+            document.getElementById('fileInfo').textContent = '👥 Sample Resources Data Loaded';
+            alert('✅ Sample resources data loaded!');
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileInfo').textContent = `📄 Loading ${file.name}...`;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    // Check if it's utilization or resources data
+                    if (jsonData[0].hasOwnProperty('Team') || jsonData[0].hasOwnProperty('team')) {
+                        utilizationData = jsonData.map(row => ({
+                            team: row.Team || row.team,
+                            offshore: parseFloat(row.Offshore || row.offshore || 0),
+                            nearshore: parseFloat(row.Nearshore || row.nearshore || 0),
+                            onshore: parseFloat(row.Onshore || row.onshore || 0),
+                            total: parseFloat(row.Total || row.total || 0)
+                        }));
+                        updateUtilizationView();
+                        showView('utilization');
+                        document.getElementById('fileInfo').textContent = `📊 ${file.name} - ${utilizationData.length} teams loaded`;
+                    } else {
+                        resourcesData = jsonData.map(row => ({
+                            name: row.Name || row.name,
+                            status: (row.Status || row.status || 'available').toLowerCase(),
+                            team: row.Team || row.team,
+                            customer: row.Customer || row.customer,
+                            position: row.Position || row.position,
+                            skills: (row.Skills || row.skills || '').split(',').map(s => s.trim()),
+                            bandwidth: parseInt(row.Bandwidth || row.bandwidth || 0)
+                        }));
+                        updateResourcesView();
+                        showView('resources');
+                        document.getElementById('fileInfo').textContent = `👥 ${file.name} - ${resourcesData.length} resources loaded`;
+                    }
+                    
+                    alert(`✅ Successfully loaded data from ${file.name}!`);
+                } catch (error) {
+                    alert('❌ Error reading file: ' + error.message);
+                    document.getElementById('fileInfo').textContent = '❌ Error loading file';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function updateUtilizationView() {
+            const tbody = document.getElementById('utilizationTableBody');
+            tbody.innerHTML = utilizationData.map(team => `
+                <tr>
+                    <td class="team-name">${team.team}</td>
+                    <td class="${getUtilClass(team.offshore)}">${team.offshore.toFixed(2)}%</td>
+                    <td class="${getUtilClass(team.nearshore)}">${team.nearshore.toFixed(2)}%</td>
+                    <td class="${getUtilClass(team.onshore)}">${team.onshore.toFixed(2)}%</td>
+                    <td class="${getUtilClass(team.total)}">${team.total.toFixed(2)}%</td>
+                </tr>
+            `).join('');
+
+            const total = utilizationData.length;
+            const avgUtil = (utilizationData.reduce((sum, t) => sum + t.total, 0) / total).toFixed(2);
+            const avgOffshore = (utilizationData.reduce((sum, t) => sum + t.offshore, 0) / total).toFixed(2);
+            const avgNearshore = (utilizationData.reduce((sum, t) => sum + t.nearshore, 0) / total).toFixed(2);
+            const avgOnshore = (utilizationData.reduce((sum, t) => sum + t.onshore, 0) / total).toFixed(2);
+
+            document.getElementById('totalTeams').textContent = total;
+            document.getElementById('avgUtilization').textContent = avgUtil + '%';
+            document.getElementById('offshoreUtil').textContent = avgOffshore + '%';
+            document.getElementById('nearshoreUtil').textContent = avgNearshore + '%';
+            document.getElementById('onshoreUtil').textContent = avgOnshore + '%';
+        }
+
+        function updateResourcesView() {
+            const grid = document.getElementById('resourcesGrid');
+            grid.innerHTML = resourcesData.map(resource => `
+                <div class="resource-card">
+                    <div class="resource-name">${resource.name}</div>
+                    <span class="status-badge status-${resource.status}">${resource.status.toUpperCase()}</span>
+                    <div class="resource-details">
+                        <div><strong>Team:</strong> ${resource.team}</div>
+                        <div><strong>Position:</strong> ${resource.position}</div>
+                        ${resource.customer ? `<div><strong>Customer:</strong> ${resource.customer}</div>` : ''}
+                        <div><strong>Bandwidth:</strong> ${resource.bandwidth}%</div>
+                        <div style="margin-top: 0.5rem;">
+                            ${resource.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = resourcesData.length;
+            const available = resourcesData.filter(r => r.status === 'available').length;
+            const deployed = resourcesData.filter(r => r.status === 'deployed').length;
+            const bench = resourcesData.filter(r => r.status === 'bench').length;
+
+            document.getElementById('totalResources').textContent = total;
+            document.getElementById('availableResources').textContent = available;
+            document.getElementById('deployedResources').textContent = deployed;
+            document.getElementById('benchResources').textContent = bench;
+        }
+
+        function getUtilClass(value) {
+            if (value >= 80) return 'util-high';
+            if (value >= 50) return 'util-medium';
+            return 'util-low';
+        }
+    </script>
+</body>
+</html>
